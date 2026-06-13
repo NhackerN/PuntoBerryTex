@@ -1,6 +1,22 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import heroProduct from './assets/punto-berry-hero.png'
+import puntoBerryLogo from './assets/punto-berry-logo.png'
 import './App.css'
+
+type Product = {
+  name: string
+  price: number
+  tag: string
+  category: string
+  description: string
+  tone: string
+}
+
+type DeliveryZone = {
+  price: number | 'varios'
+  label: string
+  zones: string[]
+}
 
 const whatsappBase = 'https://wa.me/525951221067'
 const mapsUrl = 'https://maps.app.goo.gl/w83rK2Xac3aeh7W48'
@@ -9,9 +25,17 @@ const instagramUrl = 'https://www.instagram.com/puntoberry_texcoco/'
 const whatsappLink = (message?: string) =>
   message ? `${whatsappBase}?text=${encodeURIComponent(message)}` : whatsappBase
 
+const money = (amount: number) =>
+  new Intl.NumberFormat('es-MX', {
+    currency: 'MXN',
+    maximumFractionDigits: 0,
+    style: 'currency',
+  }).format(amount)
+
 const navLinks = [
   { href: '#inicio', label: 'Inicio' },
   { href: '#menu', label: 'Menú' },
+  { href: '#domicilio', label: 'Domicilio' },
   { href: '#crea-tu-berry', label: 'Crea tu Berry' },
   { href: '#sucursales', label: 'Sucursales' },
   { href: '#galeria', label: 'Galería' },
@@ -35,54 +59,353 @@ const benefits = [
     icon: 'topping',
   },
   {
-    title: 'Ideal para compartir',
-    description: 'Opciones individuales y combos para antojos, tardes o reuniones.',
+    title: 'Domicilio por zona',
+    description: 'El envío se suma como extra según la colonia o comunidad.',
     icon: 'share',
   },
 ]
 
-const products = [
+const products: Product[] = [
   {
-    name: 'Fresas con crema',
-    tag: 'Clásico',
-    description: 'Fresas frescas con crema suave, topping dulce y toque de la casa.',
-    tone: 'berry',
+    name: 'Charola Berry',
+    price: 190,
+    tag: 'Para compartir',
+    category: 'Especiales',
+    description: 'Combinación de fresas y uvas bañadas con chocolate y toppings.',
+    tone: 'combo',
   },
   {
-    name: 'Vasos Berry',
-    tag: 'Favorito',
-    description: 'Capas de fruta, crema y toppings para un vaso completo y antojable.',
-    tone: 'pink',
-  },
-  {
-    name: 'Uvas preparadas',
-    tag: 'Fresco',
-    description: 'Uvas con crema, salsa dulce y toppings crujientes al gusto.',
-    tone: 'green',
-  },
-  {
-    name: 'Duraznos preparados',
-    tag: 'Suave',
-    description: 'Duraznos jugosos con crema y toppings para un antojo cremoso.',
-    tone: 'peach',
-  },
-  {
-    name: 'Mix de frutas',
-    tag: 'Personalizable',
-    description: 'Tu combinación de fresas, uvas, duraznos y extras favoritos.',
-    tone: 'mix',
-  },
-  {
-    name: 'Toppings extra',
-    tag: 'A tu gusto',
-    description: 'Agrega chocolate, granola, chispas, galleta y más sabores.',
+    name: 'Fresas especiales de Nutella 397 ml',
+    price: 100,
+    tag: 'Nutella',
+    category: 'Fresas',
+    description: 'Vaso bañado en Nutella, acompañado de fresas y toppings dulces.',
     tone: 'choco',
   },
   {
-    name: 'Combos para compartir',
-    tag: 'Para todos',
-    description: 'Porciones generosas para disfrutar con familia, pareja o amigos.',
+    name: 'Fresas especiales de Nutella 500 ml',
+    price: 125,
+    tag: 'Grande',
+    category: 'Fresas',
+    description: 'Versión grande con Nutella, fresas y toppings preparados al momento.',
+    tone: 'choco',
+  },
+  {
+    name: 'Fresas Londres 397 ml',
+    price: 100,
+    tag: 'Chocolate',
+    category: 'Fresas',
+    description: 'Fresas bañadas en chocolate con presentación estilo Londres.',
+    tone: 'berry',
+  },
+  {
+    name: 'Fresas Londres 500 ml',
+    price: 125,
+    tag: 'Grande',
+    category: 'Fresas',
+    description: 'Fresas bañadas en chocolate en porción grande de 500 ml.',
+    tone: 'berry',
+  },
+  {
+    name: 'Fresas colombianas 397 ml',
+    price: 100,
+    tag: 'Especial',
+    category: 'Fresas',
+    description: 'Fresas acompañadas de durazno, almendra y toppings especiales.',
+    tone: 'peach',
+  },
+  {
+    name: 'Fresas colombianas 500 ml',
+    price: 125,
+    tag: 'Grande',
+    category: 'Fresas',
+    description: 'La versión grande de fresas colombianas con fruta y toppings.',
+    tone: 'peach',
+  },
+  {
+    name: 'Kitty, fresas 397 ml',
+    price: 100,
+    tag: 'Temático',
+    category: 'Fresas',
+    description: 'Fresas con coco, chocolate blanco, helado y detalles dulces.',
+    tone: 'pink',
+  },
+  {
+    name: 'Kitty, fresas 500 ml',
+    price: 125,
+    tag: 'Grande',
+    category: 'Fresas',
+    description: 'Vaso grande estilo Kitty con fresas, coco y toppings dulces.',
+    tone: 'pink',
+  },
+  {
+    name: 'Fresas con crema chicas 397 ml',
+    price: 90,
+    tag: 'Clásico',
+    category: 'Fresas con crema',
+    description: 'Fresas con crema en tamaño chico de 397 ml y topping a elegir.',
+    tone: 'berry',
+  },
+  {
+    name: 'Fresa con crema grandes 500 ml',
+    price: 110,
+    tag: 'Clásico grande',
+    category: 'Fresas con crema',
+    description: 'Fresas con crema de 500 ml preparadas con toppings al gusto.',
+    tone: 'berry',
+  },
+  {
+    name: 'Fresas con crema Lotus chicas 375 ml',
+    price: 100,
+    tag: 'Lotus',
+    category: 'Fresas con crema',
+    description: 'Fresa con crema especial, líquido Lotus y toppings crujientes.',
+    tone: 'peach',
+  },
+  {
+    name: 'Fresas con crema Lotus grandes 500 ml',
+    price: 125,
+    tag: 'Lotus grande',
+    category: 'Fresas con crema',
+    description: 'Porción grande con crema especial de Lotus y toppings.',
+    tone: 'peach',
+  },
+  {
+    name: 'Malteada de fresa',
+    price: 80,
+    tag: 'Bebida',
+    category: 'Bebidas',
+    description: 'Malteada cremosa de fresa, dulce, fresca y preparada al momento.',
+    tone: 'pink',
+  },
+  {
+    name: 'Frappé Especial',
+    price: 90,
+    tag: 'Bebida',
+    category: 'Bebidas',
+    description: 'Frappé de sabores con textura cremosa y toppings especiales.',
+    tone: 'vanilla',
+  },
+  {
+    name: 'Iced Coffee Especial de Baileys',
+    price: 100,
+    tag: 'Café frío',
+    category: 'Bebidas',
+    description: 'Café helado con toque de Baileys, refrescante y cremoso.',
+    tone: 'choco',
+  },
+  {
+    name: 'Crepa Especial Kinder Bueno',
+    price: 110,
+    tag: 'Crepa',
+    category: 'Crepas',
+    description: 'Crepa con queso Philadelphia, Nutella y Kinder Bueno.',
     tone: 'combo',
+  },
+  {
+    name: 'Crepa Especial Magnum',
+    price: 110,
+    tag: 'Crepa',
+    category: 'Crepas',
+    description: 'Crepa con queso Philadelphia, Nutella, Magnum y toppings.',
+    tone: 'choco',
+  },
+  {
+    name: 'Crepa especial de helado',
+    price: 110,
+    tag: 'Con helado',
+    category: 'Crepas',
+    description: 'Crepa con queso Philadelphia, Nutella, fresas y bola de helado.',
+    tone: 'pink',
+  },
+  {
+    name: 'Topping Extra',
+    price: 15,
+    tag: 'Extra',
+    category: 'Extras',
+    description: 'Agrega un topping extra a tu vaso, crepa o postre favorito.',
+    tone: 'green',
+  },
+  {
+    name: 'Topping premium extra',
+    price: 25,
+    tag: 'Premium',
+    category: 'Extras',
+    description: 'Kinder Bueno, barrita de Nutella u otro topping premium.',
+    tone: 'combo',
+  },
+  {
+    name: 'Vaso untado de Nutella',
+    price: 25,
+    tag: 'Extra',
+    category: 'Extras',
+    description: 'Puedes acompañar tus fresas con vaso untado de Nutella.',
+    tone: 'choco',
+  },
+]
+
+const deliveryZones: DeliveryZone[] = [
+  {
+    price: 25,
+    label: '$25',
+    zones: [
+      'Las Américas Tex',
+      'Colonia Centro Texcoco',
+      'Joyas de Santa Ana Tex',
+      'San Pedro Tex',
+      'Santa Úrsula Tex',
+      'Las Vegas Tex',
+      'Xolache sección I y II',
+      'San Mateo',
+      'Joyas de San Mateo',
+      'Colonia Centro Tex',
+      'Los Ahuehuetes Tex',
+      'Palmas Tex',
+      'San Juanito Tex',
+      'La Conchita Tex',
+      'Colonia Zaragoza Tex',
+      'Casas Ara Hacienda San Javier',
+      'Plaza Gran Patio Texcoco',
+      'Santa Cruz de Arriba Tex',
+      'Fraccionamiento San Martín',
+    ],
+  },
+  {
+    price: 30,
+    label: '$30',
+    zones: [
+      'El Chamizal La Trinidad',
+      'Ejidos de Chiconcuac',
+      'Ejidos de la Resurrección',
+      'San Sebastián',
+      'Salitrería',
+      'Úrsulo Galván',
+      'Texplus',
+      'San Pedro Santa Úrsula',
+      'La Trinidad Tex',
+    ],
+  },
+  {
+    price: 35,
+    label: '$35',
+    zones: [
+      'San Felipe Tex hasta la delegación',
+      'Santiaguito Tex',
+      'El Batán',
+      'San Diego',
+      'Ejido de la Resurrección',
+      'Chapingo',
+      'La Trinidad Axopilco',
+      'San Simón',
+      'Colonia de los profesores',
+      'Ford Zapata',
+    ],
+  },
+  {
+    price: 40,
+    label: '$40',
+    zones: [
+      'Tulantongo',
+      'El Cooperativo',
+      'Circuito Priwer',
+      'Jardines de Quinatzin',
+      'Tocuila Centro',
+      'Boyeros Nezahualcóyotl',
+      'Unidad ISSSTE',
+      'Bellavista',
+      'Colinas de San Diego',
+      'Unidad Suteym',
+      'Texopa',
+      'Chiautla San Francisco',
+      'Residencial San Antonio',
+      'Santa Cruz de Abajo',
+    ],
+  },
+  {
+    price: 45,
+    label: '$45',
+    zones: [
+      'San Mateo Huexotla',
+      'Los Reyes San Salvador',
+      'Chiautla San Andrés Centro',
+      'San Bernardino entrada',
+    ],
+  },
+  {
+    price: 50,
+    label: '$50',
+    zones: [
+      'San Luis Huexotla',
+      'Lomas de Cocoyoc',
+      'San Bernardino Centro',
+      'La Magdalena Panoaya',
+      'La Pastoría',
+      'Huiznahuac',
+      'Chiautla Amajac',
+      'Pentecostés',
+      'Subestación Eléctrica Chapingo',
+      'Balneario Las Palapas',
+      'CYMIT',
+    ],
+  },
+  {
+    price: 60,
+    label: '$60',
+    zones: [
+      'Lomas de Cristo',
+      'Chiautla Nonoalco',
+      'San Vicente Rivapalacios',
+      'Chiconcuac Prepa',
+      'Chiconcuac Centro',
+      'Zapotlán',
+      'Chiconcuac Las Joyas',
+      'Chiconcuac San Miguel',
+      'Chiconcuac San Pedro',
+      'Santa María Nativitas',
+    ],
+  },
+  {
+    price: 70,
+    label: '$70',
+    zones: [
+      'Leyes de Reforma',
+      'La Purificación',
+      'Tolteca',
+      'Santa María Chiconcuac',
+      'San Pablito Chiconcuac',
+      'San Salvador Atenco',
+      'Colegio de Postgraduados',
+      'Lomas de San Esteban',
+      'La Noria',
+      'Atenguillo',
+      'San Miguel Tlaixpan',
+      'Tlaminca',
+      'Papalotla',
+      'Tequexquinahuac',
+      'San Dieguito',
+      'Domeq',
+    ],
+  },
+  {
+    price: 80,
+    label: '$80',
+    zones: ['Coatlinchán', 'San Joaquín Coapango', 'Acuexcomac'],
+  },
+  {
+    price: 90,
+    label: '$90',
+    zones: [
+      'Montecillos',
+      'Tezoyuca entrada',
+      'Cuautlalpan',
+      'Jolalpan San Pablo',
+      'La Purificación Tepetila',
+    ],
+  },
+  {
+    price: 'varios',
+    label: 'Varios',
+    zones: ['Jolalpan La Conchita $130', 'Tezoyuca Centro $120', 'Tepetlaoxtoc Centro $95'],
   },
 ]
 
@@ -93,23 +416,23 @@ const steps = [
   },
   {
     title: 'Agrega crema o salsa',
-    description: 'Elige crema, chocolate u otras opciones dulces.',
+    description: 'Elige crema, chocolate, Nutella, Lotus o salsas especiales.',
   },
   {
     title: 'Escoge tus toppings',
     description: 'Granola, galleta, chispas y detalles crujientes.',
   },
   {
-    title: 'Disfrútalo al momento',
-    description: 'Lo preparamos fresco para que llegue con la mejor textura.',
+    title: 'Define entrega',
+    description: 'Recoge en sucursal o agrega domicilio según tu zona.',
   },
 ]
 
 const galleryItems = [
   { title: 'Fresas con crema', subtitle: 'Capas cremosas', crop: 'gallery-crop-1' },
-  { title: 'Mix Berry', subtitle: 'Fruta y color', crop: 'gallery-crop-2' },
-  { title: 'Toppings', subtitle: 'Crujiente y dulce', crop: 'gallery-crop-3' },
-  { title: 'Especial de la casa', subtitle: 'Hecho al momento', crop: 'gallery-crop-4' },
+  { title: 'Charola Berry', subtitle: 'Para compartir', crop: 'gallery-crop-2' },
+  { title: 'Crepas especiales', subtitle: 'Nutella y toppings', crop: 'gallery-crop-3' },
+  { title: 'Bebidas frías', subtitle: 'Malteadas y frappés', crop: 'gallery-crop-4' },
 ]
 
 const locations = [
@@ -148,17 +471,64 @@ const IconMark = ({ type }: { type: string }) => (
 
 function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [orderProduct, setOrderProduct] = useState(products[0].name)
+  const [orderQuantity, setOrderQuantity] = useState('1')
+  const [deliveryType, setDeliveryType] = useState('pickup')
+  const [deliveryZone, setDeliveryZone] = useState('')
+  const [customerName, setCustomerName] = useState('')
+  const [address, setAddress] = useState('')
+  const [references, setReferences] = useState('')
+
+  const selectedProduct = products.find((product) => product.name === orderProduct) ?? products[0]
+  const selectedZone = deliveryZones.find((zone) => zone.label === deliveryZone)
+
+  const orderMessage = useMemo(() => {
+    const deliveryText =
+      deliveryType === 'delivery'
+        ? [
+            `Entrega: domicilio`,
+            `Zona/envío: ${selectedZone ? selectedZone.label : 'por confirmar'}`,
+            `Dirección exacta: ${address || 'pendiente de escribir'}`,
+            references ? `Referencias: ${references}` : '',
+          ]
+        : ['Entrega: recoger en sucursal']
+
+    return [
+      'Hola Punto Berry, quiero hacer un pedido:',
+      `Producto: ${orderProduct}`,
+      `Cantidad: ${orderQuantity || '1'}`,
+      `Precio producto: ${money(selectedProduct.price)}`,
+      ...deliveryText,
+      customerName ? `Nombre: ${customerName}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n')
+  }, [
+    address,
+    customerName,
+    deliveryType,
+    orderProduct,
+    orderQuantity,
+    references,
+    selectedProduct.price,
+    selectedZone,
+  ])
 
   const closeMenu = () => setIsMenuOpen(false)
+
+  const selectProductForOrder = (productName: string) => {
+    setOrderProduct(productName)
+    window.setTimeout(() => {
+      document.getElementById('pedido')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 80)
+  }
 
   return (
     <div className="site-shell">
       <header className="site-header">
         <nav className="navbar" aria-label="Navegación principal">
           <a className="brand" href="#inicio" onClick={closeMenu}>
-            <span className="brand-mark" aria-hidden="true">
-              PB
-            </span>
+            <img className="brand-logo" src={puntoBerryLogo} alt="Logo de Punto Berry Texcoco" />
             <span>
               <strong>Punto Berry</strong>
               <small>Texcoco</small>
@@ -204,20 +574,15 @@ function App() {
                 Postres con <span>fresas, toppings</span> y mucho amor
               </h1>
               <p>
-                Disfruta vasos de fresas, uvas, duraznos y combinaciones personalizadas
-                preparadas al momento en Punto Berry.
+                Disfruta vasos de fresas, uvas, duraznos, crepas, bebidas frías y
+                combinaciones personalizadas preparadas al momento en Punto Berry.
               </p>
               <div className="hero-actions" aria-label="Acciones principales">
                 <a className="btn btn-primary" href="#menu">
                   Ver menú
                 </a>
-                <a
-                  className="btn btn-secondary"
-                  href={whatsappLink('Hola Punto Berry, quiero hacer un pedido')}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Pedir por WhatsApp
+                <a className="btn btn-secondary" href="#pedido">
+                  Armar pedido
                 </a>
               </div>
             </div>
@@ -228,8 +593,8 @@ function App() {
                 alt="Vaso de fresas, uvas, duraznos, crema y toppings de Punto Berry"
               />
               <div className="hero-card">
-                <strong>Preparado al momento</strong>
-                <span>Fruta fresca, crema y toppings a tu gusto.</span>
+                <strong>Domicilio disponible</strong>
+                <span>El envío se agrega como extra según tu zona.</span>
               </div>
               <span className="decor-dot decor-dot-one" aria-hidden="true" />
               <span className="decor-dot decor-dot-two" aria-hidden="true" />
@@ -252,35 +617,168 @@ function App() {
         <section id="menu" className="section-pad menu-section">
           <div className="section-inner">
             <div className="section-heading">
-              <span className="section-kicker">Nuestro menú</span>
-              <h2>Combinaciones para cada antojo</h2>
-              <p>Elige tu favorito y pídenos por WhatsApp para prepararlo a tu gusto.</p>
+              <span className="section-kicker">Catálogo Punto Berry</span>
+              <h2>Menú con precios</h2>
+              <p>
+                Productos tomados de tus capturas. Cuando tengas las fotos reales, las
+                conectamos a cada tarjeta.
+              </p>
             </div>
 
             <div className="products-grid">
               {products.map((product) => (
                 <article className={`product-card tone-${product.tone}`} key={product.name}>
                   <div className="product-visual" aria-hidden="true">
-                    <span />
-                    <span />
-                    <span />
+                    <img src={puntoBerryLogo} alt="" />
                   </div>
                   <div className="product-copy">
-                    <span className="product-tag">{product.tag}</span>
+                    <div className="product-meta">
+                      <span className="product-tag">{product.tag}</span>
+                      <span className="product-price">{money(product.price)}</span>
+                    </div>
                     <h3>{product.name}</h3>
+                    <span className="product-category">{product.category}</span>
                     <p>{product.description}</p>
-                    <a
+                    <button
                       className="product-link"
-                      href={whatsappLink(`Hola Punto Berry, quiero pedir ${product.name}`)}
-                      target="_blank"
-                      rel="noreferrer"
+                      type="button"
+                      onClick={() => selectProductForOrder(product.name)}
                     >
-                      Pedir este
-                    </a>
+                      Agregar al pedido
+                    </button>
                   </div>
                 </article>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section id="domicilio" className="section-pad delivery-section">
+          <div className="section-inner">
+            <div className="section-heading">
+              <span className="section-kicker">Domicilio</span>
+              <h2>Costos de envío por zona</h2>
+              <p>
+                El envío se cobra como extra al producto. El repartidor confirma cobertura
+                y disponibilidad por WhatsApp.
+              </p>
+            </div>
+
+            <div className="delivery-grid">
+              {deliveryZones.map((zone) => (
+                <article className="delivery-card" key={zone.label}>
+                  <strong>{zone.label}</strong>
+                  <ul>
+                    {zone.zones.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="pedido" className="section-pad order-section">
+          <div className="section-inner order-grid">
+            <div className="order-copy">
+              <span className="section-kicker">Pedido</span>
+              <h2>Arma tu pedido para WhatsApp</h2>
+              <p>
+                Selecciona producto, cantidad y si lo quieres a domicilio. Si eliges
+                domicilio, escribe la dirección exacta y referencias para evitar vueltas.
+              </p>
+              <div className="order-summary">
+                <strong>Producto seleccionado</strong>
+                <span>{selectedProduct.name}</span>
+                <b>{money(selectedProduct.price)}</b>
+              </div>
+            </div>
+
+            <form className="order-form" aria-label="Formulario de pedido a Punto Berry">
+              <label>
+                Producto
+                <select value={orderProduct} onChange={(event) => setOrderProduct(event.target.value)}>
+                  {products.map((product) => (
+                    <option key={product.name} value={product.name}>
+                      {product.name} - {money(product.price)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                Cantidad
+                <input
+                  min="1"
+                  type="number"
+                  value={orderQuantity}
+                  onChange={(event) => setOrderQuantity(event.target.value)}
+                />
+              </label>
+
+              <label>
+                Entrega
+                <select value={deliveryType} onChange={(event) => setDeliveryType(event.target.value)}>
+                  <option value="pickup">Recoger en sucursal</option>
+                  <option value="delivery">Domicilio con costo extra</option>
+                </select>
+              </label>
+
+              {deliveryType === 'delivery' && (
+                <>
+                  <label>
+                    Zona de envío
+                    <select
+                      value={deliveryZone}
+                      onChange={(event) => setDeliveryZone(event.target.value)}
+                    >
+                      <option value="">Selecciona tu zona</option>
+                      {deliveryZones.map((zone) => (
+                        <option key={zone.label} value={zone.label}>
+                          {zone.label} - {zone.zones.slice(0, 2).join(', ')}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label>
+                    Dirección exacta
+                    <textarea
+                      value={address}
+                      onChange={(event) => setAddress(event.target.value)}
+                      placeholder="Calle, número, colonia, municipio y código postal"
+                    />
+                  </label>
+
+                  <label>
+                    Referencias
+                    <textarea
+                      value={references}
+                      onChange={(event) => setReferences(event.target.value)}
+                      placeholder="Color de casa, entre calles, local, portón o indicaciones"
+                    />
+                  </label>
+                </>
+              )}
+
+              <label>
+                Nombre
+                <input
+                  type="text"
+                  value={customerName}
+                  onChange={(event) => setCustomerName(event.target.value)}
+                  placeholder="Tu nombre"
+                />
+              </label>
+
+              <a className="btn btn-primary btn-large" href={whatsappLink(orderMessage)} target="_blank" rel="noreferrer">
+                Enviar pedido por WhatsApp
+              </a>
+              <p className="form-note">
+                El total final puede cambiar si agregas extras o si tu zona requiere confirmación.
+              </p>
+            </form>
           </div>
         </section>
 
@@ -449,9 +947,7 @@ function App() {
         <div className="section-inner footer-grid">
           <div>
             <a className="brand footer-brand" href="#inicio">
-              <span className="brand-mark" aria-hidden="true">
-                PB
-              </span>
+              <img className="brand-logo" src={puntoBerryLogo} alt="Logo de Punto Berry Texcoco" />
               <span>
                 <strong>Punto Berry</strong>
                 <small>Texcoco</small>
