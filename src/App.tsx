@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import heroProduct from './assets/punto-berry-hero.png'
+import heroProduct from './assets/punto-berry-hero-real.jpg'
 import puntoBerryLogo from './assets/punto-berry-logo.png'
 import charolaBerryImg from './assets/products/charola-berry.jpg'
 import crepaHeladoImg from './assets/products/crepa-helado.jpg'
@@ -650,10 +650,10 @@ function App() {
               </div>
             </div>
 
-            <div className="hero-visual" aria-label="Vaso de frutas con crema y toppings">
+            <div className="hero-visual" aria-label="Vaso de fresas preparado al momento">
               <img
                 src={heroProduct}
-                alt="Vaso de fresas, uvas, duraznos, crema y toppings de Punto Berry"
+                alt="Vaso de fresas con crema y toppings preparado en Punto Berry"
               />
               <div className="hero-card">
                 <strong>Domicilio disponible</strong>

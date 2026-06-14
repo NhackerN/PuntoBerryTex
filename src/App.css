@@ -1344,6 +1344,11 @@
   .contact-actions .btn,
   .location-actions .btn {
     width: 100%;
+    max-width: 100%;
+  }
+
+  .hero-actions {
+    flex-direction: column;
   }
 
   .hero-visual img {
