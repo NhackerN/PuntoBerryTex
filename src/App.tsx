@@ -1,6 +1,24 @@
 import { useMemo, useState } from 'react'
 import heroProduct from './assets/punto-berry-hero.png'
 import puntoBerryLogo from './assets/punto-berry-logo.png'
+import charolaBerryImg from './assets/products/charola-berry.jpg'
+import crepaHeladoImg from './assets/products/crepa-helado.jpg'
+import crepaKinderBuenoImg from './assets/products/crepa-kinder-bueno.jpg'
+import crepaMagnumImg from './assets/products/crepa-magnum.jpg'
+import frappeEspecialImg from './assets/products/frappe-especial.jpg'
+import fresaCremaGrandeImg from './assets/products/fresa-crema-grande.jpg'
+import fresasColombianasImg from './assets/products/fresas-colombianas.jpg'
+import fresasCremaChicasImg from './assets/products/fresas-crema-chicas.jpg'
+import fresasLondresImg from './assets/products/fresas-londres.jpg'
+import fresasLotusChicasImg from './assets/products/fresas-lotus-chicas.jpg'
+import fresasLotusGrandesImg from './assets/products/fresas-lotus-grandes.jpg'
+import fresasNutellaImg from './assets/products/fresas-nutella.jpg'
+import icedCoffeeBaileysImg from './assets/products/iced-coffee-baileys.jpg'
+import kittyFresasImg from './assets/products/kitty-fresas.jpg'
+import malteadaFresaImg from './assets/products/malteada-fresa.jpg'
+import toppingExtraImg from './assets/products/topping-extra.jpg'
+import toppingPremiumExtraImg from './assets/products/topping-premium-extra.jpg'
+import vasoNutellaImg from './assets/products/vaso-nutella.jpg'
 import './App.css'
 
 type Product = {
@@ -10,6 +28,7 @@ type Product = {
   category: string
   description: string
   tone: string
+  image: string
 }
 
 type DeliveryZone = {
@@ -19,7 +38,8 @@ type DeliveryZone = {
 }
 
 const whatsappBase = 'https://wa.me/525951221067'
-const mapsUrl = 'https://maps.app.goo.gl/w83rK2Xac3aeh7W48'
+const texcocoMapsUrl = 'https://maps.app.goo.gl/w83rK2Xac3aeh7W48'
+const gardenMapsUrl = 'https://maps.app.goo.gl/VhywZb2azUeBFef49'
 const instagramUrl = 'https://www.instagram.com/puntoberry_texcoco/'
 
 const whatsappLink = (message?: string) =>
@@ -35,7 +55,6 @@ const money = (amount: number) =>
 const navLinks = [
   { href: '#inicio', label: 'Inicio' },
   { href: '#menu', label: 'Menú' },
-  { href: '#domicilio', label: 'Domicilio' },
   { href: '#crea-tu-berry', label: 'Crea tu Berry' },
   { href: '#sucursales', label: 'Sucursales' },
   { href: '#galeria', label: 'Galería' },
@@ -59,8 +78,8 @@ const benefits = [
     icon: 'topping',
   },
   {
-    title: 'Domicilio por zona',
-    description: 'El envío se suma como extra según la colonia o comunidad.',
+    title: 'Domicilio al ordenar',
+    description: 'Elige tu zona en el formulario y el costo extra se agrega al mensaje.',
     icon: 'share',
   },
 ]
@@ -73,6 +92,7 @@ const products: Product[] = [
     category: 'Especiales',
     description: 'Combinación de fresas y uvas bañadas con chocolate y toppings.',
     tone: 'combo',
+    image: charolaBerryImg,
   },
   {
     name: 'Fresas especiales de Nutella 397 ml',
@@ -81,6 +101,7 @@ const products: Product[] = [
     category: 'Fresas',
     description: 'Vaso bañado en Nutella, acompañado de fresas y toppings dulces.',
     tone: 'choco',
+    image: fresasNutellaImg,
   },
   {
     name: 'Fresas especiales de Nutella 500 ml',
@@ -89,6 +110,7 @@ const products: Product[] = [
     category: 'Fresas',
     description: 'Versión grande con Nutella, fresas y toppings preparados al momento.',
     tone: 'choco',
+    image: fresasNutellaImg,
   },
   {
     name: 'Fresas Londres 397 ml',
@@ -97,6 +119,7 @@ const products: Product[] = [
     category: 'Fresas',
     description: 'Fresas bañadas en chocolate con presentación estilo Londres.',
     tone: 'berry',
+    image: fresasLondresImg,
   },
   {
     name: 'Fresas Londres 500 ml',
@@ -105,6 +128,7 @@ const products: Product[] = [
     category: 'Fresas',
     description: 'Fresas bañadas en chocolate en porción grande de 500 ml.',
     tone: 'berry',
+    image: fresasLondresImg,
   },
   {
     name: 'Fresas colombianas 397 ml',
@@ -113,6 +137,7 @@ const products: Product[] = [
     category: 'Fresas',
     description: 'Fresas acompañadas de durazno, almendra y toppings especiales.',
     tone: 'peach',
+    image: fresasColombianasImg,
   },
   {
     name: 'Fresas colombianas 500 ml',
@@ -121,6 +146,7 @@ const products: Product[] = [
     category: 'Fresas',
     description: 'La versión grande de fresas colombianas con fruta y toppings.',
     tone: 'peach',
+    image: fresasColombianasImg,
   },
   {
     name: 'Kitty, fresas 397 ml',
@@ -129,6 +155,7 @@ const products: Product[] = [
     category: 'Fresas',
     description: 'Fresas con coco, chocolate blanco, helado y detalles dulces.',
     tone: 'pink',
+    image: kittyFresasImg,
   },
   {
     name: 'Kitty, fresas 500 ml',
@@ -137,6 +164,7 @@ const products: Product[] = [
     category: 'Fresas',
     description: 'Vaso grande estilo Kitty con fresas, coco y toppings dulces.',
     tone: 'pink',
+    image: kittyFresasImg,
   },
   {
     name: 'Fresas con crema chicas 397 ml',
@@ -145,6 +173,7 @@ const products: Product[] = [
     category: 'Fresas con crema',
     description: 'Fresas con crema en tamaño chico de 397 ml y topping a elegir.',
     tone: 'berry',
+    image: fresasCremaChicasImg,
   },
   {
     name: 'Fresa con crema grandes 500 ml',
@@ -153,6 +182,7 @@ const products: Product[] = [
     category: 'Fresas con crema',
     description: 'Fresas con crema de 500 ml preparadas con toppings al gusto.',
     tone: 'berry',
+    image: fresaCremaGrandeImg,
   },
   {
     name: 'Fresas con crema Lotus chicas 375 ml',
@@ -161,6 +191,7 @@ const products: Product[] = [
     category: 'Fresas con crema',
     description: 'Fresa con crema especial, líquido Lotus y toppings crujientes.',
     tone: 'peach',
+    image: fresasLotusChicasImg,
   },
   {
     name: 'Fresas con crema Lotus grandes 500 ml',
@@ -169,6 +200,7 @@ const products: Product[] = [
     category: 'Fresas con crema',
     description: 'Porción grande con crema especial de Lotus y toppings.',
     tone: 'peach',
+    image: fresasLotusGrandesImg,
   },
   {
     name: 'Malteada de fresa',
@@ -177,6 +209,7 @@ const products: Product[] = [
     category: 'Bebidas',
     description: 'Malteada cremosa de fresa, dulce, fresca y preparada al momento.',
     tone: 'pink',
+    image: malteadaFresaImg,
   },
   {
     name: 'Frappé Especial',
@@ -185,6 +218,7 @@ const products: Product[] = [
     category: 'Bebidas',
     description: 'Frappé de sabores con textura cremosa y toppings especiales.',
     tone: 'vanilla',
+    image: frappeEspecialImg,
   },
   {
     name: 'Iced Coffee Especial de Baileys',
@@ -193,6 +227,7 @@ const products: Product[] = [
     category: 'Bebidas',
     description: 'Café helado con toque de Baileys, refrescante y cremoso.',
     tone: 'choco',
+    image: icedCoffeeBaileysImg,
   },
   {
     name: 'Crepa Especial Kinder Bueno',
@@ -201,6 +236,7 @@ const products: Product[] = [
     category: 'Crepas',
     description: 'Crepa con queso Philadelphia, Nutella y Kinder Bueno.',
     tone: 'combo',
+    image: crepaKinderBuenoImg,
   },
   {
     name: 'Crepa Especial Magnum',
@@ -209,6 +245,7 @@ const products: Product[] = [
     category: 'Crepas',
     description: 'Crepa con queso Philadelphia, Nutella, Magnum y toppings.',
     tone: 'choco',
+    image: crepaMagnumImg,
   },
   {
     name: 'Crepa especial de helado',
@@ -217,6 +254,7 @@ const products: Product[] = [
     category: 'Crepas',
     description: 'Crepa con queso Philadelphia, Nutella, fresas y bola de helado.',
     tone: 'pink',
+    image: crepaHeladoImg,
   },
   {
     name: 'Topping Extra',
@@ -225,6 +263,7 @@ const products: Product[] = [
     category: 'Extras',
     description: 'Agrega un topping extra a tu vaso, crepa o postre favorito.',
     tone: 'green',
+    image: toppingExtraImg,
   },
   {
     name: 'Topping premium extra',
@@ -233,6 +272,7 @@ const products: Product[] = [
     category: 'Extras',
     description: 'Kinder Bueno, barrita de Nutella u otro topping premium.',
     tone: 'combo',
+    image: toppingPremiumExtraImg,
   },
   {
     name: 'Vaso untado de Nutella',
@@ -241,6 +281,7 @@ const products: Product[] = [
     category: 'Extras',
     description: 'Puedes acompañar tus fresas con vaso untado de Nutella.',
     tone: 'choco',
+    image: vasoNutellaImg,
   },
 ]
 
@@ -429,10 +470,30 @@ const steps = [
 ]
 
 const galleryItems = [
-  { title: 'Fresas con crema', subtitle: 'Capas cremosas', crop: 'gallery-crop-1' },
-  { title: 'Charola Berry', subtitle: 'Para compartir', crop: 'gallery-crop-2' },
-  { title: 'Crepas especiales', subtitle: 'Nutella y toppings', crop: 'gallery-crop-3' },
-  { title: 'Bebidas frías', subtitle: 'Malteadas y frappés', crop: 'gallery-crop-4' },
+  {
+    title: 'Fresas con crema',
+    subtitle: 'Capas cremosas',
+    crop: 'gallery-crop-1',
+    image: fresasCremaChicasImg,
+  },
+  {
+    title: 'Charola Berry',
+    subtitle: 'Para compartir',
+    crop: 'gallery-crop-2',
+    image: charolaBerryImg,
+  },
+  {
+    title: 'Crepas especiales',
+    subtitle: 'Nutella y toppings',
+    crop: 'gallery-crop-3',
+    image: crepaKinderBuenoImg,
+  },
+  {
+    title: 'Bebidas frías',
+    subtitle: 'Malteadas y frappés',
+    crop: 'gallery-crop-4',
+    image: malteadaFresaImg,
+  },
 ]
 
 const locations = [
@@ -440,11 +501,13 @@ const locations = [
     name: 'Punto Berry Texcoco',
     address: 'Av. Juárez Sur 347, Texcoco',
     detail: 'Sucursal principal para pasar por tu antojo.',
+    mapUrl: texcocoMapsUrl,
   },
   {
     name: 'Punto Berry Garden',
     address: 'Av. Francisco Sarabia, Texcoco',
     detail: 'Otra opción en Texcoco para disfrutar tu Berry.',
+    mapUrl: gardenMapsUrl,
   },
 ]
 
@@ -620,16 +683,20 @@ function App() {
               <span className="section-kicker">Catálogo Punto Berry</span>
               <h2>Menú con precios</h2>
               <p>
-                Productos tomados de tus capturas. Cuando tengas las fotos reales, las
-                conectamos a cada tarjeta.
+                Productos tomados de tus capturas, con fotos recortadas y precios listos
+                para armar pedido por WhatsApp.
               </p>
             </div>
 
             <div className="products-grid">
               {products.map((product) => (
                 <article className={`product-card tone-${product.tone}`} key={product.name}>
-                  <div className="product-visual" aria-hidden="true">
-                    <img src={puntoBerryLogo} alt="" />
+                  <div className="product-visual">
+                    <img
+                      src={product.image}
+                      alt={`Foto de ${product.name} de Punto Berry`}
+                      loading="lazy"
+                    />
                   </div>
                   <div className="product-copy">
                     <div className="product-meta">
@@ -653,40 +720,14 @@ function App() {
           </div>
         </section>
 
-        <section id="domicilio" className="section-pad delivery-section">
-          <div className="section-inner">
-            <div className="section-heading">
-              <span className="section-kicker">Domicilio</span>
-              <h2>Costos de envío por zona</h2>
-              <p>
-                El envío se cobra como extra al producto. El repartidor confirma cobertura
-                y disponibilidad por WhatsApp.
-              </p>
-            </div>
-
-            <div className="delivery-grid">
-              {deliveryZones.map((zone) => (
-                <article className="delivery-card" key={zone.label}>
-                  <strong>{zone.label}</strong>
-                  <ul>
-                    {zone.zones.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
         <section id="pedido" className="section-pad order-section">
           <div className="section-inner order-grid">
             <div className="order-copy">
               <span className="section-kicker">Pedido</span>
               <h2>Arma tu pedido para WhatsApp</h2>
               <p>
-                Selecciona producto, cantidad y si lo quieres a domicilio. Si eliges
-                domicilio, escribe la dirección exacta y referencias para evitar vueltas.
+                Selecciona producto, cantidad y si lo quieres a domicilio. Ahí mismo eliges
+                tu zona de envío, dirección exacta y referencias.
               </p>
               <div className="order-summary">
                 <strong>Producto seleccionado</strong>
@@ -807,7 +848,7 @@ function App() {
             <div className="section-heading">
               <span className="section-kicker">Galería</span>
               <h2>Momentos dulces que enamoran</h2>
-              <p>Espacios listos para reemplazar con fotos reales de tus productos.</p>
+              <p>Una probadita visual de los favoritos de Punto Berry Texcoco.</p>
             </div>
 
             <div className="gallery-grid">
@@ -815,8 +856,9 @@ function App() {
                 <article className="gallery-card" key={item.title}>
                   <img
                     className={item.crop}
-                    src={heroProduct}
-                    alt={`Referencia visual para ${item.title} de Punto Berry`}
+                    src={item.image}
+                    alt={`Foto de ${item.title} de Punto Berry`}
+                    loading="lazy"
                   />
                   <div>
                     <h3>{item.title}</h3>
@@ -848,7 +890,7 @@ function App() {
                     <p className="location-address">{location.address}</p>
                     <p>{location.detail}</p>
                     <div className="location-actions">
-                      <a className="btn btn-map" href={mapsUrl} target="_blank" rel="noreferrer">
+                      <a className="btn btn-map" href={location.mapUrl} target="_blank" rel="noreferrer">
                         Abrir en Google Maps
                       </a>
                       <a
@@ -908,7 +950,7 @@ function App() {
                   <span>Instagram</span>
                   <strong>@puntoberry_texcoco</strong>
                 </a>
-                <a href={mapsUrl} target="_blank" rel="noreferrer">
+                <a href={texcocoMapsUrl} target="_blank" rel="noreferrer">
                   <span>Dirección</span>
                   <strong>Av. Juárez Sur 347, Texcoco</strong>
                 </a>
@@ -935,7 +977,7 @@ function App() {
                 <strong>Punto Berry Texcoco</strong>
                 <span>Av. Juárez Sur 347</span>
               </div>
-              <a href={mapsUrl} target="_blank" rel="noreferrer">
+              <a href={texcocoMapsUrl} target="_blank" rel="noreferrer">
                 Abrir mapa
               </a>
             </div>
